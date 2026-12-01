@@ -406,8 +406,8 @@ main > .section.closing > .default-content-wrapper p.button-wrapper a.button {
   }
 }
 
-/* findings: the source line under the comparison */
-main > .section.findings > .comparison-wrapper ~ .default-content-wrapper p {
+/* findings: the source line under the chart */
+main > .section.findings > :is(.comparison-wrapper, .stats-wrapper) ~ .default-content-wrapper p {
   max-width: 75ch;
   margin-top: 36px;
   font-size: var(--body-font-size-xs);
