@@ -67,8 +67,10 @@ export default function decorate(block) {
 
   const fieldset = el('fieldset', 'start-modes');
   fieldset.append(el('legend', 'visually-hidden', settings.legend));
+  const thumb = el('span', 'start-thumb');
+  thumb.setAttribute('aria-hidden', 'true');
+  fieldset.append(thumb);
   const lines = el('div', 'start-lines');
-  lines.setAttribute('aria-live', 'polite');
   const learns = el('div', 'start-learn');
 
   modes.forEach((mode, i) => {
@@ -81,7 +83,9 @@ export default function decorate(block) {
     mode.radio.checked = i === 0;
     const label = el('label', '', mode.label);
     label.htmlFor = mode.radio.id;
+    mode.tab = label;
     fieldset.append(mode.radio, label);
+    mode.actionLabel = el('span', 'start-action', mode.action);
 
     mode.line.className = 'start-line';
     mode.learn.className = 'start-learn-item';
@@ -107,6 +111,7 @@ export default function decorate(block) {
 
   const button = el('button', 'button primary');
   button.type = 'submit';
+  button.append(...modes.map((mode) => mode.actionLabel));
   const fieldRow = el('div', 'start-row');
   fieldRow.append(input, button);
 
@@ -119,18 +124,39 @@ export default function decorate(block) {
     form.append(note);
   });
 
+  let current = modes[0];
+  // the dark pill slides to the selected tab
+  const moveThumb = () => {
+    const { tab } = current;
+    if (!tab.offsetWidth) return;
+    thumb.style.width = `${tab.offsetWidth}px`;
+    thumb.style.transform = `translateX(${tab.offsetLeft}px)`;
+  };
   const select = (mode) => {
+    current = mode;
     modes.forEach((m) => {
       const active = m === mode;
       m.radio.checked = active;
-      m.line.hidden = !active;
+      m.line.classList.toggle('is-active', active);
+      m.actionLabel.classList.toggle('is-active', active);
       m.learn.hidden = !active;
     });
     form.dataset.intent = mode.slug;
-    button.textContent = mode.action;
+    moveThumb();
   };
   modes.forEach((mode) => mode.radio.addEventListener('change', () => select(mode)));
   select(modes[0]);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      moveThumb();
+      // animate only after the first placement
+      requestAnimationFrame(() => form.classList.add('is-ready'));
+    });
+    observer.observe(fieldset);
+    modes.forEach((mode) => observer.observe(mode.tab));
+  } else {
+    form.classList.add('no-thumb');
+  }
 
   const resetHint = () => {
     input.removeAttribute('aria-invalid');
@@ -161,7 +187,7 @@ export default function decorate(block) {
     const done = el('p', 'start-done');
     done.setAttribute('role', 'status');
     done.tabIndex = -1;
-    const [before, after = ''] = settings.confirmation.replace('{action}', button.textContent).split('{domain}');
+    const [before, after = ''] = settings.confirmation.replace('{action}', current.action).split('{domain}');
     done.append(before, el('strong', '', host), after);
     form.dataset.submitted = form.dataset.intent;
     form.replaceChildren(done);
