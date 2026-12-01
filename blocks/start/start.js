@@ -3,13 +3,16 @@
  *
  * Authoring:
  * - a row with four cells is one way in: tab label | sentence | button label | "learn more" link
+ * - an optional fifth cell holds a link to the page that takes over, for example
+ *   https://sitesoptimizer.live/agent-ready. The visitor is sent there with ?domain=<bare host>.
  * - a row with two cells is a setting: Label, Placeholder, Hint, Error, Legend or Confirmation
  * - a row with one cell is the note shown under the field (for example a privacy line)
  *
  * Any link on the page that points at #<tab label as a slug> (#check-my-site, #migrate, …)
  * jumps to the widget and selects that way in.
  *
- * The form is a stub: it validates the domain and confirms. Nothing is sent yet.
+ * A way in without a hand-over link is a stub: it validates the domain and confirms,
+ * and nothing is sent.
  *
  * @ew-exempt <p> tab label (cell 1) — rendered inside the tab control
  * @ew-exempt <p> button label (cell 3) — rendered inside the submit button
@@ -36,6 +39,19 @@ function el(tag, className, text) {
   return node;
 }
 
+// The hand-over address in a cell: a link's href or plain text, http(s) only.
+function handover(cell) {
+  if (!cell) return null;
+  const link = cell.querySelector('a');
+  const value = ((link && link.getAttribute('href')) || cell.textContent).trim();
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * @param {Element} block The start block element
  */
@@ -52,6 +68,7 @@ export default function decorate(block) {
         line: cells[1],
         action: cells[2].textContent.trim(),
         learn: cells[3],
+        target: handover(cells[4]),
       });
     } else if (cells.length === 2) {
       const key = slug(cells[0].textContent);
@@ -183,7 +200,13 @@ export default function decorate(block) {
       input.focus();
       return;
     }
-    // TODO: send { intent: form.dataset.intent, domain: host } once the endpoint exists
+    if (current.target) {
+      const url = new URL(current.target);
+      url.searchParams.set('domain', host.toLowerCase());
+      button.disabled = true;
+      window.location.assign(url);
+      return;
+    }
     const done = el('p', 'start-done');
     done.setAttribute('role', 'status');
     done.tabIndex = -1;
