@@ -1,0 +1,194 @@
+.topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 72px;
+  margin-top: 28px;
+  border-top: 2px solid var(--text-color);
+  padding-top: 28px;
+  scroll-margin-top: 16px;
+}
+
+.topic .topic-title :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.topic .topic-intro,
+.topic .topic-answer {
+  display: grid;
+  gap: 14px;
+}
+
+.topic .topic-answer[hidden] {
+  display: none;
+}
+
+.topic .topic-intro p {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.topic .topic-questions {
+  margin-top: 28px;
+  border-top: 1px solid var(--line-color);
+}
+
+.topic .topic-item {
+  border-bottom: 1px solid var(--line-color);
+}
+
+.topic .topic-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  cursor: pointer;
+}
+
+.topic .topic-item-head:hover {
+  color: var(--link-color);
+}
+
+.topic .topic-question {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.topic .topic-question p {
+  margin: 0;
+  font: inherit;
+}
+
+.topic .topic-toggle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px 0;
+  border: 0;
+  border-radius: 50%;
+  padding: 12px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.topic .topic-plus {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 20px;
+  transition: transform 220ms var(--ease-out);
+}
+
+.topic .topic-plus::before,
+.topic .topic-plus::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: currentcolor;
+}
+
+.topic .topic-plus::after {
+  transform: rotate(90deg);
+}
+
+.topic .topic-toggle[aria-expanded='true'] .topic-plus {
+  transform: rotate(45deg);
+}
+
+.topic .topic-answer {
+  max-width: 68ch;
+  padding-bottom: 26px;
+}
+
+.topic .topic-answer p,
+.topic .topic-answer ul {
+  margin: 0;
+}
+
+.topic .topic-answer ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.topic .topic-answer li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.topic .topic-answer li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--brand-red-color);
+}
+
+.topic .topic-back {
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.topic .topic-back p {
+  margin: 0;
+}
+
+.topic .topic-back a {
+  display: inline-block;
+  padding: 11px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topic .topic-item.is-open .topic-answer {
+    animation: topic-answer-in 260ms var(--ease-out);
+  }
+
+  @keyframes topic-answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (width >= 600px) {
+  .topic {
+    margin-top: 40px;
+    padding-top: 40px;
+  }
+
+  .topic .topic-title :is(h2, h3, h4, h5, h6) {
+    font-size: 28px;
+  }
+
+  .topic .topic-item-head {
+    padding: 22px 0;
+  }
+
+  .topic .topic-question {
+    font-size: 22px;
+  }
+}
+
+@media (width >= 900px) {
+  .topic {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
